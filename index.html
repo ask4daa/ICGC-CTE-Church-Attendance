@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CTE Church Attendance Tracker</title>
+  <style>
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      background: #f5f5f5; 
+      margin: 0; 
+      padding: 20px; 
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 { 
+      text-align: center; 
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+    .date-picker {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tabs { 
+      display: flex; 
+      gap: 10px; 
+      margin-bottom: 10px; 
+      flex-wrap: wrap; 
+    }
+    .tab { 
+      padding: 10px 20px; 
+      background: #ecf0f1; 
+      cursor: pointer; 
+      border-radius: 5px;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+    .tab:hover {
+      background: #bdc3c7;
+    }
+    .tab.active { 
+      background: #3498db; 
+      color: white; 
+    }
+    .section { 
+      display: none; 
+      margin-bottom: 20px; 
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .section.active { 
+      display: block; 
+    }
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      background: white; 
+    }
+    th, td { 
+      padding: 12px 8px; 
+      border: 1px solid #ddd; 
+      text-align: center; 
+    }
+    th { 
+      background: #3498db; 
+      color: white; 
+      position: sticky; 
+      top: 0; 
+      font-weight: 500;
+    }
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    input[type="text"], input[type="number"] { 
+      width: 100%; 
+      text-align: center; 
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .controls { 
+      text-align: center; 
+      margin-top: 20px; 
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+    button {
+      padding: 12px 25px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    #save-btn {
+      background: #2ecc71;
+      color: white;
+    }
+    #save-btn:hover {
+      background: #27ae60;
+    }
+    #load-btn {
+      background: #3498db;
+      color: white;
+    }
+    #load-btn:hover {
+      background: #2980b9;
+    }
+    .summary-table { 
+      margin: 20px auto; 
+      width: 90%; 
+      background: #e8f4fc; 
+    }
+    .status-message {
+      text-align: center;
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 5px;
+      display: none;
+    }
+    .success {
+      background: #d4edda;
+      color: #155724;
+    }
+    .error {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .auth-container {
+      max-width: 400px;
+      margin: 50px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .auth-form input {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .auth-form button {
+      padding: 12px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .auth-form button:hover {
+      background: #2980b9;
+    }
+    .auth-switch {
+      text-align: center;
+      margin-top: 15px;
+      color: #3498db;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .user-info {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logout-btn {
+      padding: 5px 10px;
+      background: #e74c3c;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .logout-btn:hover {
+      background: #c0392b;
+    }
+    .offline-notice {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #f39c12;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 5px;
+      display: none;
+      z-index: 1000;
+    }
+    .total-row {
+      font-weight: bold;
+      background-color: #e8f4fc !important;
+    }
+    .percentage-row {
+      font-weight: bold;
+      background-color: #e8f4fc !important;
+      color: #2c3e50;
+    }
+    .role-badge {
+      background: #2c3e50;
+      color: white;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin-left: 10px;
+    }
+    .admin-badge {
+      background: #27ae60;
+    }
+    .editor-badge {
+      background: #9b59b6;
+    }
+    .viewer-badge {
+      background: #3498db;
+    }
+    .viewer-notice {
+      background: #fff3cd;
+      color: #856404;
+      padding: 10px;
+      border-radius: 4px;
+      margin: 15px 0;
+      text-align: center;
+      display: none;
+    }
+    #admin-panel {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-top: 30px;
+      display: none;
+    }
+    #admin-panel table {
+      width: 100%;
+      margin-top: 15px;
+    }
+    #admin-panel th {
+      background: #2c3e50;
+    }
+    #users-list select {
+      padding: 5px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+      width: 100%;
+    }
+    #user-data-selector {
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+      margin-right: 10px;
+    }
+    #load-user-data {
+      padding: 8px 15px;
+    }
+    .creator-row td {
+      font-size: 0.9em;
+      color: #666;
+      background-color: #f8f9fa !important;
+    }
+    .other-user-data {
+      background-color: #fff8e1 !important;
+    }
+    #export-panel {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-top: 20px;
+      display: none;
+    }
+    #export-date-range {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      align-items: center;
+      justify-content: center;
+    }
+    #export-date-range input {
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    #export-btn {
+      background: #e67e22;
+      color: white;
+    }
+    #export-btn:hover {
+      background: #d35400;
+    }
+    #backup-btn {
+      background: #9b59b6;
+      color: white;
+    }
+    #backup-btn:hover {
+      background: #8e44ad;
+    }
+    
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1001;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+    
+    .modal-content {
+      background-color: white;
+      margin: 10% auto;
+      padding: 20px;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .close-modal {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    
+    .close-modal:hover {
+      color: black;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    
+    #change-password-btn, #edit-user-submit-btn {
+      width: 100%;
+      padding: 10px;
+      background-color: #2ecc71;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    
+    #change-password-btn:hover, #edit-user-submit-btn:hover {
+      background-color: #27ae60;
+    }
+    
+    .edit-user-btn {
+      background: #3498db;
+      color: white;
+      padding: 5px 10px;
+      margin-left: 5px;
+    }
+    
+    .edit-user-btn:hover {
+      background: #2980b9;
+    }
+    
+    /* Offline styles */
+    .offline-login-notice {
+      background: #fff3cd;
+      color: #856404;
+      padding: 10px;
+      border-radius: 4px;
+      margin: 10px 0;
+      text-align: center;
+      border: 1px solid #ffeaa7;
+    }
+    
+    .retry-button {
+      background: #3498db;
+      color: white;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+    
+    .retry-button:hover {
+      background: #2980b9;
+    }
+    
+    .offline-indicator {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      background: #e74c3c;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 15px;
+      font-size: 12px;
+      z-index: 1001;
+      display: none;
+    }
+    
+    @media (max-width: 768px) {
+      .tabs {
+        flex-direction: column;
+      }
+      .summary-table {
+        width: 100%;
+      }
+      .user-info {
+        position: static;
+        justify-content: flex-end;
+        margin-bottom: 15px;
+      }
+      .controls {
+        flex-direction: column;
+      }
+      button {
+        width: 100%;
+      }
+      #export-date-range {
+        flex-direction: column;
+      }
+      .modal-content {
+        margin: 20% auto;
+        width: 95%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Add offline indicator -->
+  <div class="offline-indicator" id="offline-indicator">OFFLINE</div>
+
+  <div id="auth-section" class="auth-container">
+    <h2>Login</h2>
+    <div id="offline-login-notice" class="offline-login-notice" style="display: none;">
+      You are currently offline. You can only login with previously used credentials.
+    </div>
+    <div id="login-form" class="auth-form">
+      <input type="email" id="login-email" placeholder="user@cteattendance.com" required>
+      <input type="password" id="login-password" placeholder="Password" required>
+      <button id="login-btn">Login</button>
+      <div class="auth-switch" id="show-signup">Don't have an account? Sign up</div>
+    </div>
+    
+    <div id="signup-form" class="auth-form" style="display: none;">
+      <div id="offline-signup-notice" class="offline-login-notice" style="display: none;">
+        Cannot create account while offline. Please connect to the internet.
+      </div>
+      <input type="email" id="signup-email" placeholder="user@cteattendance.com" required>
+      <input type="text" id="signup-name" placeholder="Your Name (optional)">
+      <input type="password" id="signup-password" placeholder="Password (min 6 chars)" required>
+      <button id="signup-btn">Sign Up</button>
+      <div class="auth-switch" id="show-login">Already have an account? Login</div>
+    </div>
+    
+    <div id="auth-status" class="status-message" style="margin-top: 15px;"></div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="change-password-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal">&times;</span>
+      <h2>Change Password</h2>
+      <form id="change-password-form">
+        <div class="form-group">
+          <label for="current-password">Current Password</label>
+          <input type="password" id="current-password" required>
+        </div>
+        <div class="form-group">
+          <label for="new-password">New Password</label>
+          <input type="password" id="new-password" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label for="confirm-password">Confirm New Password</label>
+          <input type="password" id="confirm-password" minlength="6" required>
+        </div>
+        <button type="submit" id="change-password-btn">Update Password</button>
+        <div id="password-change-status" class="status-message"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit User Modal -->
+  <div id="edit-user-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal">&times;</span>
+      <h2>Edit User</h2>
+      <form id="edit-user-form">
+        <input type="hidden" id="edit-user-id">
+        <div class="form-group">
+          <label for="edit-user-name">Name</label>
+          <input type="text" id="edit-user-name" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-user-email">Email</label>
+          <input type="email" id="edit-user-email" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-user-role">Role</label>
+          <select id="edit-user-role" required>
+            <option value="viewer">Viewer</option>
+            <option value="editor">Editor</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <button type="submit" id="edit-user-submit-btn">Save Changes</button>
+        <div id="edit-user-status" class="status-message"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-content" style="display: none;">
+    <div class="user-info">
+      <span id="user-name"></span>
+      <span id="user-role" class="role-badge"></span>
+      <button class="logout-btn" id="logout-btn">Logout</button>
+      <button id="show-change-password" style="background: #3498db; color: white; padding: 5px 10px;">Change Password</button>
+    </div>
+    
+    <h1>CTE Church Attendance Tracker</h1>
+    
+    <div id="viewer-notice" class="viewer-notice">
+      ⚠️ You are viewing in <strong>read-only mode</strong>. Only administrators and editors can save data.
+    </div>
+    
+    <div class="date-picker">
+      <label for="attendance-date"><b>Select Date:</b></label>
+      <input type="date" id="attendance-date">
+      <button id="today-btn" style="padding: 8px 12px;">Today</button>
+    </div>
+    
+    <div class="tabs">
+      <div class="tab active" data-section="west">West</div>
+      <div class="tab" data-section="central">Central</div>
+      <div class="tab" data-section="east">East</div>
+      <div class="tab" data-section="others">Others</div>
+      <div class="tab" data-section="summary">Summary</div>
+    </div>
+
+    <div id="west" class="section active"></div>
+    <div id="central" class="section"></div>
+    <div id="east" class="section"></div>
+    <div id="others" class="section"></div>
+    
+    <div id="summary" class="section">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Section</th>
+            <th>1st Service</th>
+            <th>2nd Service</th>
+            <th>Seat Capacity</th>
+            <th>Total Attendance</th>
+          </tr>
+        </thead>
+        <tbody id="summary-body"></tbody>
+      </table>
+    </div>
+
+    <div class="controls">
+      <button id="save-btn">Save Attendance</button>
+      <button id="load-btn">Load Attendance</button>
+      <button id="clear-btn" style="background: #e74c3c; color: white;">Clear Data</button>
+      <button id="export-btn" style="display: none;">Export to PDF</button>
+      <button id="backup-btn" style="display: none;">Backup to Drive</button>
+    </div>
+    
+    <div id="admin-panel">
+      <h2>User Management</h2>
+      <div style="margin-bottom: 20px;">
+        <button id="add-user-btn" style="background: #2ecc71; margin-bottom: 15px;">Add New User</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Current Role</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-list"></tbody>
+      </table>
+      
+      <div id="admin-data-view" style="margin-top: 20px;">
+        <h3>View Data By User</h3>
+        <select id="user-data-selector">
+          <option value="">-- Select User --</option>
+        </select>
+        <button id="load-user-data">Load</button>
+      </div>
+    </div>
+    
+    <div id="export-panel">
+      <h2>Export Data</h2>
+      <div id="export-date-range">
+        <label for="export-start-date">From:</label>
+        <input type="date" id="export-start-date">
+        <label for="export-end-date">To:</label>
+        <input type="date" id="export-end-date">
+        <button id="generate-pdf">Generate PDF</button>
+      </div>
+    </div>
+    
+    <div id="status-message" class="status-message"></div>
+  </div>
+
+  <!-- Add User Modal -->
+  <div id="add-user-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal">&times;</span>
+      <h2>Add New User</h2>
+      <form id="add-user-form">
+        <div class="form-group">
+          <label for="new-user-email">Email</label>
+          <input type="email" id="new-user-email" placeholder="user@cteattendance.com" required>
+        </div>
+        <div class="form-group">
+          <label for="new-user-name">Name (optional)</label>
+          <input type="text" id="new-user-name" placeholder="User's name">
+        </div>
+        <div class="form-group">
+          <label for="new-user-password">Password (min 6 chars)</label>
+          <input type="password" id="new-user-password" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label for="new-user-role">Role</label>
+          <select id="new-user-role" required>
+            <option value="viewer">Viewer</option>
+            <option value="editor">Editor</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <button type="submit" id="add-user-submit-btn" style="background: #2ecc71;">Add User</button>
+        <div id="add-user-status" class="status-message"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="offline-notice" id="offline-notice">You are currently offline. Changes will be saved locally and synced when you're back online.</div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  
+  <script>
+    // =============================================
+    // Firebase Configuration
+    // =============================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDP6xUMjPmGkuee8xBaR_GCQtuByhJaJ70",
+      authDomain: "icgc-cte-attendance-tracker.firebaseapp.com",
+      databaseURL: "https://icgc-cte-attendance-tracker-default-rtdb.firebaseio.com",
+      projectId: "icgc-cte-attendance-tracker",
+      storageBucket: "icgc-cte-attendance-tracker.appspot.com",
+      messagingSenderId: "568372067672",
+      appId: "1:568372067672:web:aca237c816defb2523f92d",
+      measurementId: "G-V1EVS4GWK7"
+    };
+
+    // Initialize Firebase
+    const app = firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const { jsPDF } = window.jspdf;
+
+    // =============================================
+    // Application Variables
+    // =============================================
+    let attendance;
+    let currentUser;
+    let isOnline = navigator.onLine;
+    let offlineData = JSON.parse(localStorage.getItem('offlineAttendance') || '{}');
+    let offlineAuthData = JSON.parse(localStorage.getItem('offlineAuthData') || '{}');
+    let userEmailCache = {};
+    let unsubscribeAttendanceListener = null;
+
+    // Default data structure
+    const defaultData = {
+      west: [
+        { section: 'West', area: 'WL1', seat: 170, first: '', second: '' },
+        { section: 'West', area: 'WL2', seat: 211, first: '', second: '' },
+        { section: 'West', area: 'WL3', seat: 186, first: '', second: '' },
+        { section: 'West', area: 'WL4', seat: 200, first: '', second: '' },
+        { section: 'West', area: 'WU1', seat: 178, first: '', second: '' },
+        { section: 'West', area: 'WU2', seat: 225, first: '', second: '' },
+        { section: 'West', area: 'West Back', seat: 0, first: '', second: '' }
+      ],
+      central: [
+        { section: 'Central', area: 'CL1', seat: 122, first: '', second: '' },
+        { section: 'Central', area: 'CL2', seat: 131, first: '', second: '' },
+        { section: 'Central', area: 'CL3', seat: 174, first: '', second: '' },
+        { section: 'Central', area: 'CL4', seat: 128, first: '', second: '' },
+        { section: 'Central', area: 'CL5', seat: 137, first: '', second: '' },
+        { section: 'Central', area: 'CU1', seat: 254, first: '', second: '' },
+        { section: 'Central', area: 'CU2', seat: 366, first: '', second: '' },
+        { section: 'Central', area: 'CU3', seat: 374, first: '', second: '' },
+        { section: 'Central', area: 'CU4', seat: 243, first: '', second: '' }
+      ],
+      east: [
+        { section: 'East', area: 'EL1', seat: 217, first: '', second: '' },
+        { section: 'East', area: 'EL2', seat: 137, first: '', second: '' },
+        { section: 'East', area: 'EL3', seat: 205, first: '', second: '' },
+        { section: 'East', area: 'EL4', seat: 191, first: '', second: '' },
+        { section: 'East', area: 'EU1', seat: 240, first: '', second: '' },
+        { section: 'East', area: 'EU2', seat: 158, first: '', second: '' },
+        { section: 'East', area: 'East Back', seat: 0, first: '', second: '' }
+      ],
+      others: [
+        { section: 'Others', area: 'West Small Chapel', seat: '', first: '', second: '' },
+        { section: 'Others', area: 'East Small Chapel', seat: '', first: '', second: '' },
+        { section: 'Others', area: 'Lobby', seat: '', first: '', second: '' },
+        { section: 'Others', area: 'West Extension', seat: '', first: '', second: '' },
+        { section: 'Others', area: 'East Extension', seat: '', first: '', second: '' },
+        { section: 'Others', area: 'Mothers', seat: 127, first: '', second: '' },
+        { section: 'Others', area: 'Overflow', seat: '', first: '', second: '' }
+      ]
+    };
+
+    // =============================================
+    // Core Application Functions
+    // =============================================
+    async function initializeApp() {
+      console.log("Initializing app...");
+      
+      // Initialize attendance data
+      attendance = JSON.parse(JSON.stringify(defaultData));
+      
+      // Initialize offline data
+      if (!offlineData) {
+        offlineData = {};
+        localStorage.setItem('offlineAttendance', JSON.stringify(offlineData));
+      }
+
+      // Initialize network status
+      updateNetworkStatus();
+      window.addEventListener('online', handleOnline);
+      window.addEventListener('offline', handleOffline);
+
+      // Initialize event listeners
+      initEventListeners();
+
+      // Check existing session
+      await checkSession();
+    }
+
+    function updateNetworkStatus() {
+      isOnline = navigator.onLine;
+      document.getElementById('offline-notice').style.display = isOnline ? 'none' : 'block';
+      document.getElementById('offline-indicator').style.display = isOnline ? 'none' : 'block';
+      
+      // Update auth forms for offline state
+      document.getElementById('offline-login-notice').style.display = isOnline ? 'none' : 'block';
+      document.getElementById('offline-signup-notice').style.display = isOnline ? 'none' : 'block';
+      document.getElementById('signup-btn').disabled = !isOnline;
+      
+      console.log(`Network status: ${isOnline ? 'Online' : 'Offline'}`);
+    }
+
+    function handleOnline() {
+      updateNetworkStatus();
+      console.log("Connection restored - syncing data...");
+      
+      // Try to sync offline data when coming back online
+      if (currentUser && Object.keys(offlineData).length > 0) {
+        syncOfflineData();
+      }
+      
+      // Refresh user role if needed
+      if (currentUser) {
+        getUserRole(true); // Force refresh
+      }
+    }
+
+    function handleOffline() {
+      updateNetworkStatus();
+      console.log("Connection lost - working offline");
+      
+      if (currentUser) {
+        showMessage("You are now offline. Changes will be saved locally.", "success");
+      }
+    }
+
+    async function syncOfflineData() {
+      if (!isOnline || !currentUser) return;
+      
+      try {
+        const dates = Object.keys(offlineData);
+        let syncedCount = 0;
+        
+        for (const date of dates) {
+          try {
+            const data = offlineData[date];
+            await db.collection('attendance').doc(`${date}_${currentUser.uid}`).set(data);
+            delete offlineData[date];
+            syncedCount++;
+          } catch (error) {
+            console.error(`Failed to sync data for ${date}:`, error);
+          }
+        }
+        
+        if (syncedCount > 0) {
+          localStorage.setItem('offlineAttendance', JSON.stringify(offlineData));
+          showMessage(`Successfully synced ${syncedCount} offline records`, "success");
+        }
+      } catch (error) {
+        console.error("Error syncing offline data:", error);
+      }
+    }
+
+    function initEventListeners() {
+      console.log("Initializing event listeners...");
+      
+      // Tab switching
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+          
+          tab.classList.add('active');
+          const sectionId = tab.getAttribute('data-section');
+          document.getElementById(sectionId).classList.add('active');
+          
+          if (sectionId !== 'summary') {
+            renderSection(sectionId);
+          } else {
+            renderSummary();
+          }
+        });
+      });
+
+      // Auth form toggling
+      document.getElementById('show-signup').addEventListener('click', () => {
+        document.getElementById('login-form').style.display = 'none';
+        document.getElementById('signup-form').style.display = 'flex';
+      });
+      
+      document.getElementById('show-login').addEventListener('click', () => {
+        document.getElementById('signup-form').style.display = 'none';
+        document.getElementById('login-form').style.display = 'flex';
+      });
+
+      // Auth buttons
+      document.getElementById('login-btn').addEventListener('click', handleLogin);
+      document.getElementById('signup-btn').addEventListener('click', handleSignup);
+      document.getElementById('logout-btn').addEventListener('click', handleLogout);
+
+      // Attendance controls
+      document.getElementById('save-btn').addEventListener('click', saveAttendance);
+      document.getElementById('load-btn').addEventListener('click', () => loadAttendance());
+      document.getElementById('clear-btn').addEventListener('click', clearData);
+      document.getElementById('today-btn').addEventListener('click', setTodayDate);
+      
+      // Admin controls
+      document.getElementById('add-user-btn').addEventListener('click', showAddUserModal);
+      document.getElementById('load-user-data').addEventListener('click', async () => {
+        const userId = document.getElementById('user-data-selector').value;
+        if (userId) {
+          await loadAttendance(userId);
+        }
+      });
+      
+      // Export controls
+      document.getElementById('export-btn').addEventListener('click', () => {
+        document.getElementById('export-panel').style.display = 'block';
+      });
+      
+      document.getElementById('generate-pdf').addEventListener('click', generatePDF);
+      document.getElementById('backup-btn').addEventListener('click', backupToDrive);
+
+      // Password change
+      document.getElementById('show-change-password').addEventListener('click', showChangePasswordModal);
+      document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const modal = e.target.closest('.modal');
+          modal.style.display = 'none';
+        });
+      });
+      document.getElementById('change-password-form').addEventListener('submit', handlePasswordChange);
+      document.getElementById('add-user-form').addEventListener('submit', handleAddUser);
+      document.getElementById('edit-user-form').addEventListener('submit', handleEditUser);
+      
+      // Date change
+      document.getElementById('attendance-date').addEventListener('change', () => loadAttendance());
+      
+      // Set default date to today
+      setTodayDate();
+      
+      // Close modals when clicking outside
+      window.addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal')) {
+          e.target.style.display = 'none';
+        }
+      });
+
+      // Add retry button for network errors
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('retry-network')) {
+          if (isOnline) {
+            window.location.reload();
+          } else {
+            showMessage("Still offline. Please check your connection.", "error");
+          }
+        }
+      });
+    }
+
+    function setTodayDate() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('attendance-date').value = today;
+      loadAttendance();
+    }
+
+    function isValidCTEEmail(email) {
+      const domain = email.split('@')[1];
+      return domain === 'cteattendance.com';
+    }
+
+    // =============================================
+    // Enhanced Authentication with Offline Support
+    // =============================================
+    async function checkSession() {
+      console.log("Checking session...");
+      
+      try {
+        // Set persistence first
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        
+        const user = await new Promise((resolve, reject) => {
+          const unsubscribe = auth.onAuthStateChanged(user => {
+            unsubscribe();
+            resolve(user);
+          }, reject);
+        });
+        
+        if (user) {
+          currentUser = user;
+          await handleAuthSuccess();
+        } else {
+          // Check for offline cached user
+          const cachedUser = offlineAuthData.lastUser;
+          if (cachedUser && !isOnline) {
+            showOfflineLoginOption(cachedUser);
+          } else {
+            document.getElementById('auth-section').style.display = 'block';
+            document.getElementById('app-content').style.display = 'none';
+          }
+        }
+      } catch (error) {
+        console.log("Error checking auth state:", error);
+        
+        // If we're offline and have cached user, offer offline mode
+        if (!isOnline && offlineAuthData.lastUser) {
+          showOfflineLoginOption(offlineAuthData.lastUser);
+        } else {
+          document.getElementById('auth-section').style.display = 'block';
+          document.getElementById('app-content').style.display = 'none';
+        }
+      }
+    }
+
+    function showOfflineLoginOption(cachedUser) {
+      const authSection = document.getElementById('auth-section');
+      authSection.innerHTML = `
+        <h2>Offline Mode</h2>
+        <div class="offline-login-notice">
+          <p>You are currently offline. You can continue with limited functionality using cached data.</p>
+          <p><strong>Last user:</strong> ${cachedUser.email}</p>
+        </div>
+        <div class="auth-form">
+          <button id="offline-login-btn" style="background: #f39c12; margin-bottom: 10px;">
+            Continue as ${cachedUser.email.split('@')[0]}
+          </button>
+          <button id="try-online-login-btn" class="retry-button">
+            Try Online Login
+          </button>
+        </div>
+        <div id="auth-status" class="status-message" style="margin-top: 15px;"></div>
+      `;
+      
+      document.getElementById('offline-login-btn').addEventListener('click', () => {
+        handleOfflineLogin(cachedUser);
+      });
+      
+      document.getElementById('try-online-login-btn').addEventListener('click', () => {
+        if (isOnline) {
+          window.location.reload();
+        } else {
+          showAuthMessage("Still offline. Please check your connection.", "error");
+        }
+      });
+    }
+
+    function handleOfflineLogin(cachedUser) {
+      // Create a mock user object for offline use
+      currentUser = {
+        uid: 'offline-user',
+        email: cachedUser.email,
+        displayName: cachedUser.displayName || cachedUser.email.split('@')[0],
+        getIdToken: () => Promise.resolve('offline-token'),
+        isOffline: true
+      };
+      
+      // Show the app content in offline mode
+      document.getElementById('auth-section').style.display = 'none';
+      document.getElementById('app-content').style.display = 'block';
+      
+      // Set UI for offline viewer mode
+      document.getElementById('user-name').textContent = currentUser.displayName;
+      document.getElementById('user-role').textContent = 'viewer';
+      document.getElementById('user-role').className = 'role-badge viewer-badge';
+      document.getElementById('viewer-notice').style.display = 'block';
+      document.getElementById('viewer-notice').innerHTML = 
+        '⚠️ You are in <strong>offline read-only mode</strong>. Some features are limited.';
+      
+      // Disable editing and admin features
+      document.getElementById('save-btn').style.display = 'none';
+      document.getElementById('clear-btn').style.display = 'none';
+      document.getElementById('admin-panel').style.display = 'none';
+      document.getElementById('export-btn').style.display = 'none';
+      document.getElementById('backup-btn').style.display = 'none';
+      document.getElementById('show-change-password').style.display = 'none';
+      
+      // Load any locally saved data
+      loadAttendance();
+      
+      showMessage("Welcome to offline mode. You can view data but cannot make changes.", "success");
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+      
+      // Basic validation
+      if (!email || !password) {
+        showAuthMessage('Please enter both email and password', 'error');
+        return;
+      }
+
+      // Domain validation
+      if (!isValidCTEEmail(email)) {
+        showAuthMessage('Please use your @cteattendance.com email', 'error');
+        return;
+      }
+
+      showAuthMessage('Logging in...', 'success');
+      
+      try {
+        console.log("Attempting login with:", email);
+        
+        // Enable persistence for offline access
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        
+        const { user } = await auth.signInWithEmailAndPassword(email, password);
+        
+        if (!user) {
+          showAuthMessage('Login failed. Please try again.', 'error');
+          return;
+        }
+        
+        // Cache user data for offline use
+        offlineAuthData.lastUser = {
+          email: user.email,
+          displayName: user.displayName,
+          lastLogin: new Date().toISOString()
+        };
+        localStorage.setItem('offlineAuthData', JSON.stringify(offlineAuthData));
+        
+        currentUser = user;
+        await handleAuthSuccess();
+        
+      } catch (error) {
+        console.error("Login error:", error);
+        
+        // Enhanced error handling for network issues
+        if (error.code === 'auth/network-request-failed' || error.code === 'auth/timeout') {
+          if (!isOnline) {
+            showAuthMessage(`
+              <div style="text-align: center;">
+                <p>Network error: You are offline.</p>
+                <p>If you've logged in before, you can continue in offline mode.</p>
+                <button class="retry-network retry-button" style="margin-top: 10px;">
+                  Retry When Online
+                </button>
+              </div>
+            `, 'error');
+          } else {
+            showAuthMessage('Network error. Please check your connection and try again.', 'error');
+          }
+        } else if (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+          showAuthMessage('Incorrect email or password', 'error');
+        } else if (error.code === 'auth/user-disabled') {
+          showAuthMessage('Account disabled', 'error');
+        } else {
+          showAuthMessage(error.message, 'error');
+        }
+      }
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      
+      if (!isOnline) {
+        showAuthMessage('Cannot create account while offline. Please connect to the internet.', 'error');
+        return;
+      }
+      
+      const email = document.getElementById('signup-email').value.trim();
+      const password = document.getElementById('signup-password').value.trim();
+      const name = document.getElementById('signup-name').value.trim() || email.split('@')[0];
+      
+      // Validate inputs
+      if (!/^\S+@\S+\.\S+$/.test(email)) {
+        showAuthMessage('Please enter a valid email address', 'error');
+        return;
+      }
+
+      if (!isValidCTEEmail(email)) {
+        showAuthMessage('Only @cteattendance.com emails are allowed', 'error');
+        return;
+      }
+
+      if (password.length < 6) {
+        showAuthMessage('Password must be at least 6 characters', 'error');
+        return;
+      }
+
+      showAuthMessage('Creating account...', 'success');
+      
+      try {
+        // Disable signup button during processing
+        document.getElementById('signup-btn').disabled = true;
+
+        // 1. Create auth account
+        const { user } = await auth.createUserWithEmailAndPassword(email, password);
+        
+        // 2. Prepare batch write for atomic operations
+        const batch = db.batch();
+        
+        // 3. Create user document
+        const userRef = db.collection('users').doc(user.uid);
+        batch.set(userRef, {
+          email: user.email,
+          name: name,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        
+        // 4. Set default role
+        const roleRef = db.collection('user_roles').doc(user.uid);
+        batch.set(roleRef, {
+          role: 'viewer',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        
+        // 5. Create email-to-UID mapping
+        const emailRef = db.collection('email_to_uid').doc(encodeEmail(user.email));
+        batch.set(emailRef, {
+          uid: user.uid,
+          email: user.email,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        
+        // 6. Execute all Firestore operations atomically
+        await batch.commit();
+
+        // 7. Update user profile and send verification
+        await Promise.all([
+          user.updateProfile({ displayName: name }),
+          user.sendEmailVerification({ url: window.location.href })
+        ]);
+        
+        // Cache user data for offline use
+        offlineAuthData.lastUser = {
+          email: user.email,
+          displayName: name,
+          lastLogin: new Date().toISOString()
+        };
+        localStorage.setItem('offlineAuthData', JSON.stringify(offlineAuthData));
+        
+        showAuthMessage('Signup successful! Please check your email to verify your account.', 'success');
+        
+        // Clear form
+        document.getElementById('signup-form').reset();
+        
+        // Optional: Auto-login
+        currentUser = user;
+        await handleAuthSuccess();
+        
+      } catch (error) {
+        console.error("Signup error:", error);
+        
+        let errorMessage = "Signup failed. Please try again.";
+        switch(error.code) {
+          case 'auth/email-already-in-use':
+            errorMessage = 'Email already registered. Please login instead.';
+            break;
+          case 'auth/weak-password':
+            errorMessage = 'Password must be at least 6 characters';
+            break;
+          case 'auth/invalid-email':
+            errorMessage = 'Invalid email address format';
+            break;
+          case 'auth/operation-not-allowed':
+            errorMessage = 'Account creation is currently disabled';
+            break;
+          case 'auth/network-request-failed':
+            errorMessage = 'Network error. Please check your connection.';
+            break;
+        }
+        
+        showAuthMessage(errorMessage, 'error');
+      } finally {
+        document.getElementById('signup-btn').disabled = false;
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        await auth.signOut();
+        currentUser = null;
+        document.getElementById('auth-section').style.display = 'block';
+        document.getElementById('app-content').style.display = 'none';
+      } catch (error) {
+        console.error("Logout error:", error);
+      }
+    }
+
+    // =============================================
+    // User Management Functions
+    // =============================================
+    let roleCache = {};
+    async function getUserRole(forceRefresh = false) {
+      if (!currentUser) return null;
+      
+      // Hardcoded admin for specific email (temporary for testing)
+      if (currentUser.email === 'stephen@cteattendance.com') return 'admin';
+      
+      // If forcing refresh, clear cache
+      if (forceRefresh) {
+        delete roleCache[currentUser.uid];
+        await currentUser.getIdToken(true);
+      }
+      
+      // Check cache first
+      if (roleCache[currentUser.uid]) {
+        return roleCache[currentUser.uid];
+      }
+
+      try {
+        // First try to get role from Firestore
+        if (isOnline && !currentUser.isOffline) {
+          const doc = await db.collection('user_roles').doc(currentUser.uid).get();
+          if (!doc.exists) {
+            roleCache[currentUser.uid] = 'viewer';
+            return 'viewer';
+          }
+          
+          const role = doc.data().role || 'viewer';
+          roleCache[currentUser.uid] = role;
+          return role;
+        } else {
+          // Offline - use cached role or default to viewer
+          return roleCache[currentUser.uid] || 'viewer';
+        }
+      } catch (error) {
+        console.error("Role check error:", error);
+        return 'viewer';
+      }
+    }
+
+    async function handleAuthSuccess() {
+      console.log("Handling auth success...");
+
+      // Email verification disabled for non-Gmail users like stephen@cteattendance.com
+      console.log('Bypassing email verification check');
+
+      document.getElementById('auth-section').style.display = 'none';
+      document.getElementById('app-content').style.display = 'block';
+
+      await updateUIBasedOnRole();
+      await loadAttendance();
+
+      const activeTab = document.querySelector('.tab.active');
+      if (activeTab) {
+        const sectionId = activeTab.getAttribute('data-section');
+        if (sectionId !== 'summary') {
+          renderSection(sectionId);
+        } else {
+          renderSummary();
+        }
+      }
+    }
+
+    // =============================================
+    // Enhanced UI Functions for Offline Experience
+    // =============================================
+    async function updateUIBasedOnRole() {
+      const saveBtn = document.getElementById('save-btn');
+      const clearBtn = document.getElementById('clear-btn');
+      const loadBtn = document.getElementById('load-btn');
+      const adminPanel = document.getElementById('admin-panel');
+      const viewerNotice = document.getElementById('viewer-notice');
+      const exportBtn = document.getElementById('export-btn');
+      const backupBtn = document.getElementById('backup-btn');
+      const dateInput = document.getElementById('attendance-date');
+      const roleBadge = document.getElementById('user-role');
+      const addUserBtn = document.getElementById('add-user-btn');
+      const changePasswordBtn = document.getElementById('show-change-password');
+      
+      if (!currentUser) return;
+
+      // Handle offline user
+      if (currentUser.isOffline) {
+        document.getElementById('user-name').textContent = currentUser.displayName;
+        roleBadge.textContent = 'offline';
+        roleBadge.className = 'role-badge viewer-badge';
+        
+        // Set UI for offline mode
+        saveBtn.style.display = 'none';
+        clearBtn.style.display = 'none';
+        loadBtn.style.display = 'inline-block';
+        adminPanel.style.display = 'none';
+        viewerNotice.style.display = 'block';
+        viewerNotice.innerHTML = '⚠️ You are in <strong>offline read-only mode</strong>. Some features are limited.';
+        exportBtn.style.display = 'none';
+        backupBtn.style.display = 'none';
+        addUserBtn.style.display = 'none';
+        changePasswordBtn.style.display = 'none';
+        dateInput.disabled = false;
+        
+        // Set input field permissions
+        const allInputs = document.querySelectorAll('input[type="number"]');
+        allInputs.forEach(input => {
+          input.readOnly = true;
+          input.style.backgroundColor = '#f5f5f5';
+        });
+        
+        renderActiveSection();
+        return;
+      }
+
+      // Set user name and role badge for online users
+      const userDoc = await db.collection('users').doc(currentUser.uid).get();
+      const userName = userDoc.exists ? (userDoc.data().name || currentUser.email.split('@')[0]) : currentUser.email.split('@')[0];
+      document.getElementById('user-name').textContent = userName;
+      
+      const role = await getUserRole();
+      roleBadge.textContent = role;
+      roleBadge.className = `role-badge ${role}-badge`;
+
+      // Set UI elements based on role
+      const isAdmin = role === 'admin';
+      const isEditor = role === 'editor';
+      const isViewer = role === 'viewer';
+
+      // Toggle buttons and panels
+      saveBtn.style.display = isAdmin || isEditor ? 'inline-block' : 'none';
+      clearBtn.style.display = isAdmin || isEditor ? 'inline-block' : 'none';
+      loadBtn.style.display = 'inline-block'; // Always visible
+      adminPanel.style.display = isAdmin ? 'block' : 'none';
+      viewerNotice.style.display = isViewer ? 'block' : 'none';
+      exportBtn.style.display = isAdmin ? 'inline-block' : 'none';
+      backupBtn.style.display = isAdmin ? 'inline-block' : 'none';
+      addUserBtn.style.display = isAdmin ? 'inline-block' : 'none';
+      dateInput.disabled = false; // Always enabled
+
+      // Load admin-specific data if admin
+      if (isAdmin) {
+          try {
+              await Promise.all([loadUsers(), loadUserSelector()]);
+          } catch (error) {
+              console.error("Error loading admin data:", error);
+              showMessage("Failed to load admin data", "error");
+          }
+      }
+
+      // Set input field permissions
+      const allInputs = document.querySelectorAll('input[type="number"]');
+      allInputs.forEach(input => {
+          input.readOnly = isViewer;
+          input.style.backgroundColor = isViewer ? '#f5f5f5' : '';
+      });
+
+      // Render the active section
+      const activeTab = document.querySelector('.tab.active');
+      if (activeTab) {
+          const sectionId = activeTab.getAttribute('data-section');
+          if (sectionId !== 'summary') {
+              renderSection(sectionId);
+          } else {
+              renderSummary();
+          }
+      }
+    }
+
+    // =============================================
+    // Enhanced Data Management with Offline Support
+    // =============================================
+    async function saveAttendance() {
+      const date = document.getElementById('attendance-date').value;
+      
+      // Check if we're in offline mode
+      if (currentUser?.isOffline) {
+        showMessage('Cannot save while in offline mode. Please connect to the internet.', 'error');
+        return;
+      }
+      
+      try {
+        await verifyPermissions('editor');
+        
+        // Get current user's details
+        const userDoc = await db.collection('users').doc(currentUser.uid).get();
+        const userData = userDoc.data();
+        
+        const attendanceData = {
+          date,
+          west: attendance.west,
+          central: attendance.central,
+          east: attendance.east,
+          others: attendance.others,
+          userId: currentUser.uid,
+          createdBy: currentUser.uid,
+          creatorName: userData?.name || currentUser.email.split('@')[0],
+          creatorEmail: currentUser.email,
+          lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        if (isOnline) {
+          await db.collection('attendance').doc(`${date}_${currentUser.uid}`).set(attendanceData);
+          
+          // Update local copy with creator info
+          attendance.createdBy = currentUser.uid;
+          attendance.creatorName = attendanceData.creatorName;
+          attendance.creatorEmail = attendanceData.creatorEmail;
+          attendance.lastUpdated = new Date().toISOString();
+          
+          renderActiveSection();
+          showMessage('Attendance saved successfully!', 'success');
+        } else {
+          // Save to offline storage with enhanced metadata
+          offlineData[date] = {
+            ...attendanceData,
+            lastUpdated: new Date().toISOString(),
+            isOffline: true
+          };
+          localStorage.setItem('offlineAttendance', JSON.stringify(offlineData));
+          showMessage('Saved locally. Will sync when online.', 'success');
+        }
+      } catch (error) {
+        console.error("Save error:", error);
+        
+        if (error.code === 'unavailable' || !isOnline) {
+          showMessage('Network unavailable. Data saved locally for sync later.', 'success');
+          
+          // Fallback to offline save
+          const date = document.getElementById('attendance-date').value;
+          const attendanceData = {
+            date,
+            west: attendance.west,
+            central: attendance.central,
+            east: attendance.east,
+            others: attendance.others,
+            userId: currentUser.uid,
+            createdBy: currentUser.uid,
+            creatorName: currentUser.displayName || currentUser.email.split('@')[0],
+            creatorEmail: currentUser.email,
+            lastUpdated: new Date().toISOString(),
+            isOffline: true
+          };
+          
+          offlineData[date] = attendanceData;
+          localStorage.setItem('offlineAttendance', JSON.stringify(offlineData));
+        } else {
+          showMessage(`Error: ${error.message}`, 'error');
+        }
+      }
+    }
+
+    async function loadAttendance(userId = null) {
+      const date = document.getElementById('attendance-date').value;
+      
+      if (!date) return;
+
+      try {
+        attendance = JSON.parse(JSON.stringify(defaultData));
+        
+        if (isOnline && !currentUser?.isOffline) {
+          let docRef;
+          if (userId) {
+            docRef = db.collection('attendance').doc(`${date}_${userId}`);
+          } else {
+            const querySnapshot = await db.collection('attendance')
+              .where('date', '==', date)
+              .orderBy('lastUpdated', 'desc')
+              .limit(1)
+              .get();
+            
+            if (!querySnapshot.empty) docRef = querySnapshot.docs[0].ref;
+          }
+
+          if (docRef) {
+            const doc = await docRef.get();
+            if (doc.exists) {
+              const data = doc.data();
+              attendance = {
+                west: data.west || defaultData.west,
+                central: data.central || defaultData.central,
+                east: data.east || defaultData.east,
+                others: data.others || defaultData.others,
+                createdBy: data.createdBy,
+                creatorName: data.creatorName,
+                creatorEmail: data.creatorEmail,
+                lastUpdated: data.lastUpdated?.toDate()?.toISOString()
+              };
+            }
+          }
+        }
+        
+        // Always check offline storage as fallback
+        if (offlineData[date]) {
+          const offlineRecord = offlineData[date];
+          console.log("Loading from offline storage:", offlineRecord);
+          attendance = {
+            west: offlineRecord.west || defaultData.west,
+            central: offlineRecord.central || defaultData.central,
+            east: offlineRecord.east || defaultData.east,
+            others: offlineRecord.others || defaultData.others,
+            createdBy: offlineRecord.createdBy,
+            creatorName: offlineRecord.creatorName,
+            creatorEmail: offlineRecord.creatorEmail,
+            lastUpdated: offlineRecord.lastUpdated,
+            isOffline: offlineRecord.isOffline
+          };
+        }
+
+        renderActiveSection();
+        
+        // Show offline data notice if applicable
+        if (attendance.isOffline) {
+          showMessage('Loaded locally saved data (not yet synced to server)', 'success');
+        }
+      } catch (error) {
+        console.error("Load error:", error);
+        
+        // Fallback to offline data
+        if (offlineData[date]) {
+          const offlineRecord = offlineData[date];
+          attendance = {
+            west: offlineRecord.west || defaultData.west,
+            central: offlineRecord.central || defaultData.central,
+            east: offlineRecord.east || defaultData.east,
+            others: offlineRecord.others || defaultData.others,
+            createdBy: offlineRecord.createdBy,
+            creatorName: offlineRecord.creatorName,
+            creatorEmail: offlineRecord.creatorEmail,
+            lastUpdated: offlineRecord.lastUpdated,
+            isOffline: offlineRecord.isOffline
+          };
+          renderActiveSection();
+          showMessage('Loaded from local cache (offline mode)', 'success');
+        } else {
+          showMessage('Error loading data', "error");
+          attendance = JSON.parse(JSON.stringify(defaultData));
+          renderActiveSection();
+        }
+      }
+    }
+
+    // =============================================
+    // Missing Functions Added Back
+    // =============================================
+    function renderActiveSection() {
+      const activeTab = document.querySelector('.tab.active');
+      if (activeTab) {
+        const sectionId = activeTab.getAttribute('data-section');
+        if (sectionId !== 'summary') {
+          renderSection(sectionId);
+        } else {
+          renderSummary();
+        }
+      }
+    }
+
+    async function renderSection(sectionId) {
+      const role = await getUserRole();
+      const section = document.getElementById(sectionId);
+      section.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Seats</th>
+              <th>1st Service</th>
+              <th>2nd Service</th>
+            </tr>
+          </thead>
+          <tbody id="${sectionId}-body"></tbody>
+        </table>
+      `;
+      
+      const tbody = document.getElementById(`${sectionId}-body`);
+      let firstTotal = 0;
+      let secondTotal = 0;
+      
+      // Render table rows and calculate totals
+      attendance[sectionId].forEach(row => {
+        const firstVal = parseInt(row.first) || 0;
+        const secondVal = parseInt(row.second) || 0;
+        firstTotal += firstVal;
+        secondTotal += secondVal;
+        
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${row.area}</td>
+          <td>${row.seat}</td>
+          <td>
+            <input type="number" value="${row.first}" 
+                   data-section="${sectionId}" 
+                   data-area="${row.area}" 
+                   data-service="first"
+                   ${role === 'viewer' || currentUser?.isOffline ? 'readonly style="background-color: #f5f5f5;"' : ''}>
+          </td>
+          <td>
+            <input type="number" value="${row.second}" 
+                   data-section="${sectionId}" 
+                   data-area="${row.area}" 
+                   data-service="second"
+                   ${role === 'viewer' || currentUser?.isOffline ? 'readonly style="background-color: #f5f5f5;"' : ''}>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Add total row
+      const totalRow = document.createElement('tr');
+      totalRow.className = 'total-row';
+      totalRow.innerHTML = `
+        <td>Total</td>
+        <td></td>
+        <td>${firstTotal}</td>
+        <td>${secondTotal}</td>
+      `;
+      tbody.appendChild(totalRow);
+
+      // Add creator info if available
+      if (attendance.createdBy) {
+        const timestamp = attendance.lastUpdated 
+          ? new Date(attendance.lastUpdated).toLocaleString('en-GH', {
+              timeZone: 'Africa/Accra',
+              year: 'numeric',
+              month: 'numeric',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit'
+            })
+          : 'unknown time';
+
+        const creatorRow = document.createElement('tr');
+        creatorRow.className = 'creator-row';
+        creatorRow.innerHTML = `
+          <td colspan="4" style="text-align: right; font-style: italic;">
+            Data entered by: ${attendance.creatorName || 'You'} (${attendance.creatorEmail || 'Current User'}) at ${timestamp}
+          </td>
+        `;
+        tbody.appendChild(creatorRow);
+        
+        // Highlight other users' data
+        if (attendance.createdBy !== currentUser?.uid) {
+          section.querySelectorAll('tr').forEach(tr => {
+            if (!tr.classList.contains('total-row') && !tr.classList.contains('creator-row')) {
+              tr.classList.add('other-user-data');
+            }
+          });
+        }
+      }
+
+      // Add input change listeners for editors/admins
+      if (role !== 'viewer' && !currentUser?.isOffline) {
+        section.querySelectorAll('input').forEach(input => {
+          input.addEventListener('change', (e) => {
+            const section = e.target.getAttribute('data-section');
+            const area = e.target.getAttribute('data-area');
+            const service = e.target.getAttribute('data-service');
+            const value = e.target.value;
+            
+            const row = attendance[section].find(r => r.area === area);
+            if (row) {
+              row[service] = value;
+            }
+            
+            renderSection(section);
+            if (document.querySelector('.tab.active').getAttribute('data-section') === 'summary') {
+              renderSummary();
+            }
+          });
+        });
+      }
+    }
+
+    function renderSummary() {
+      console.log("Rendering summary...");
+      const tbody = document.getElementById('summary-body');
+      tbody.innerHTML = '';
+      
+      const sections = ['west', 'central', 'east', 'others'];
+      let grandFirstTotal = 0;
+      let grandSecondTotal = 0;
+      let grandSeatTotal = 0;
+      
+      // Add section rows
+      sections.forEach(sectionId => {
+        const sectionData = attendance[sectionId];
+        const firstTotal = calculateServiceTotal(sectionData, 'first');
+        const secondTotal = calculateServiceTotal(sectionData, 'second');
+        const seatTotal = calculateSeatTotal(sectionData);
+        
+        grandFirstTotal += firstTotal;
+        grandSecondTotal += secondTotal;
+        grandSeatTotal += seatTotal;
+        
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${sectionId.charAt(0).toUpperCase() + sectionId.slice(1)}</td>
+          <td>${firstTotal}</td>
+          <td>${secondTotal}</td>
+          <td>${seatTotal}</td>
+          <td>${firstTotal + secondTotal}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      
+      // Add grand total row
+      const grandTotalRow = document.createElement('tr');
+      grandTotalRow.className = 'total-row';
+      grandTotalRow.innerHTML = `
+        <td><strong>Grand Total</strong></td>
+        <td><strong>${grandFirstTotal}</strong></td>
+        <td><strong>${grandSecondTotal}</strong></td>
+        <td><strong>${grandSeatTotal}</strong></td>
+        <td><strong>${grandFirstTotal + grandSecondTotal}</strong></td>
+      `;
+      tbody.appendChild(grandTotalRow);
+      
+      // Add percentage row
+      const totalAttendance = grandFirstTotal + grandSecondTotal;
+      const percentage = grandSeatTotal > 0 ? 
+        Math.round((totalAttendance / grandSeatTotal) * 100) : 0;
+      
+      const percentageRow = document.createElement('tr');
+      percentageRow.className = 'percentage-row';
+      percentageRow.innerHTML = `
+        <td colspan="3"><strong>Total Capacity Utilization</strong></td>
+        <td colspan="2"><strong>${percentage}%</strong></td>
+      `;
+      tbody.appendChild(percentageRow);
+      
+      // Add creator info if viewing someone else's data
+      if (attendance.createdBy && attendance.createdBy !== currentUser?.uid) {
+        const creatorRow = document.createElement('tr');
+        creatorRow.className = 'creator-row';
+        creatorRow.innerHTML = `
+          <td colspan="5" style="text-align: right; font-style: italic;">
+            Data entered by: ${attendance.creatorName || 'Unknown'} (${attendance.creatorEmail || 'Unknown'})
+          </td>
+        `;
+        tbody.appendChild(creatorRow);
+      }
+    }
+
+    function calculateServiceTotal(sectionData, service) {
+      return sectionData.reduce((sum, row) => {
+        const value = parseInt(row[service]) || 0;
+        return sum + value;
+      }, 0);
+    }
+
+    function calculateSeatTotal(sectionData) {
+      return sectionData.reduce((sum, row) => {
+        const seats = parseInt(row.seat) || 0;
+        return sum + seats;
+      }, 0);
+    }
+
+    async function verifyPermissions(requiredRole = 'editor') {
+      try {
+        // Force refresh token to ensure we have latest claims
+        await currentUser.getIdToken(true);
+        const role = await getUserRole(true); // Force fresh check
+        
+        if (requiredRole === 'admin' && role !== 'admin') {
+          throw new Error('Admin privileges required');
+        }
+        
+        if (requiredRole === 'editor' && !(role === 'editor' || role === 'admin')) {
+          throw new Error('Editor privileges required');
+        }
+        
+        return true;
+      } catch (error) {
+        console.error("Permission verification failed:", error);
+        throw error;
+      }
+    }
+
+    function clearData() {
+      if (confirm('Are you sure you want to clear all data for this date?')) {
+        attendance = JSON.parse(JSON.stringify(defaultData));
+        
+        // Render the active section
+        const activeTab = document.querySelector('.tab.active');
+        if (activeTab) {
+          const sectionId = activeTab.getAttribute('data-section');
+          if (sectionId !== 'summary') {
+            renderSection(sectionId);
+          } else {
+            renderSummary();
+          }
+        }
+        
+        showMessage('Data cleared', 'success');
+      }
+    }
+
+    // =============================================
+    // Utility Functions
+    // =============================================
+    function showAuthMessage(message, type) {
+      const statusEl = document.getElementById('auth-status');
+      statusEl.innerHTML = message; // Use innerHTML to allow HTML content
+      statusEl.className = `status-message ${type}`;
+      statusEl.style.display = 'block';
+      
+      setTimeout(() => {
+        statusEl.style.display = 'none';
+      }, 5000);
+    }
+
+    function showMessage(message, type) {
+      const statusEl = document.getElementById('status-message');
+      statusEl.textContent = message;
+      statusEl.className = `status-message ${type}`;
+      statusEl.style.display = 'block';
+      
+      setTimeout(() => {
+        statusEl.style.display = 'none';
+      }, 5000);
+    }
+
+    function encodeEmail(email) {
+      return email.replace(/\./g, ',');
+    }
+
+    // Initialize the app when DOM is loaded
+    document.addEventListener('DOMContentLoaded', initializeApp);
+  </script>
+</body>
+</html>
